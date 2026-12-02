@@ -20,6 +20,27 @@ const valueFor = (field, record) => {
   return "";
 };
 
+/* Campos de texto con límite de caracteres muestran un contador "12/60". */
+const hasCounter = (field) =>
+  field.maxLength && ["text", "textarea", "email", "tel"].includes(field.type || "text");
+
+/* Cuenta igual que la validación: sin espacios sobrantes y emojis como 1 carácter. */
+function charCount(field, value) {
+  let text = String(value ?? "").trim();
+  if (field.type !== "textarea") text = text.replace(/\s+/g, " ");
+  return [...text].length;
+}
+
+function updateCounter(wrapper, field) {
+  const output = wrapper.querySelector(".field-counter");
+  const control = wrapper.querySelector("input, textarea");
+  if (!output || !control) return;
+  const count = charCount(field, control.value);
+  output.textContent = `${count}/${field.maxLength}`;
+  output.classList.toggle("is-near", count >= field.maxLength * 0.9 && count <= field.maxLength);
+  output.classList.toggle("is-over", count > field.maxLength);
+}
+
 function fieldHTML(field, record) {
   const id = `f_${field.key}`;
   const value = valueFor(field, record);
@@ -30,7 +51,9 @@ function fieldHTML(field, record) {
   const error = `<span class="field-error" id="${id}_err" role="alert"></span>`;
   const describedBy = `${field.hint ? `${id}_hint ` : ""}${id}_err`;
   const aria = `aria-describedby="${describedBy}"${field.required ? ' aria-required="true"' : ""}`;
-  const limits = field.maxLength ? ` maxlength="${field.maxLength}"` : "";
+  const counter = hasCounter(field)
+    ? `<span class="field-counter" id="${id}_count" aria-live="off">${charCount(field, value)}/${field.maxLength}</span>`
+    : "";
   let control = "";
 
   if (field.type === "switch") {
@@ -65,7 +88,7 @@ function fieldHTML(field, record) {
       </select>
     `;
   } else if (field.type === "textarea") {
-    control = `<textarea class="input" id="${id}" name="${field.key}" rows="3"${limits} ${aria} placeholder="${esc(field.placeholder || "")}">${esc(value)}</textarea>`;
+    control = `<textarea class="input" id="${id}" name="${field.key}" rows="3" ${aria} placeholder="${esc(field.placeholder || "")}">${esc(value)}</textarea>`;
   } else {
     const attrs = [
       `type="${field.type || "text"}"`,
@@ -76,7 +99,6 @@ function fieldHTML(field, record) {
       field.min != null ? `min="${field.min}"` : "",
       field.max != null ? `max="${field.max}"` : "",
       field.step != null ? `step="${field.step}"` : "",
-      field.maxLength ? `maxlength="${field.maxLength}"` : "",
       field.inputmode ? `inputmode="${field.inputmode}"` : "",
       field.autocomplete ? `autocomplete="${field.autocomplete}"` : "",
       aria,
@@ -91,6 +113,7 @@ function fieldHTML(field, record) {
       ${label}
       ${control}
       ${hint}
+      ${counter}
       ${error}
     </div>
   `;
@@ -111,6 +134,11 @@ export function openSheet(resource = state.cur, id = null) {
   $("#sh-title").textContent = id !== null && id !== undefined ? `Editar ${model.singular}` : model.newLabel;
   $("#sh-save-label").textContent = id !== null && id !== undefined ? "Guardar cambios" : "Crear registro";
   $("#fields").innerHTML = `<div class="form-grid">${model.fields.map((field) => fieldHTML(field, record)).join("")}</div>`;
+
+  $$("#fields [data-field]").forEach((wrapper) => {
+    const field = model.fields.find((item) => item.key === wrapper.dataset.field);
+    if (field && hasCounter(field)) updateCounter(wrapper, field);
+  });
 
   document.body.classList.add("sheet-open");
   $("#sheet").removeAttribute("inert");
@@ -239,8 +267,18 @@ export function initForm() {
   $("#sh-cancel").addEventListener("click", () => closeSheet());
 
   $("#fields").addEventListener("input", (event) => {
-    const field = event.target.closest("[data-field]");
-    if (field) setFieldError(field, "");
+    const wrapper = event.target.closest("[data-field]");
+    if (!wrapper) return;
+    setFieldError(wrapper, "");
+
+    /* Contador en vivo; si se pasa del máximo se avisa de inmediato */
+    const field = RESOURCES[state.formRes]?.fields.find((item) => item.key === wrapper.dataset.field);
+    if (field && hasCounter(field)) {
+      updateCounter(wrapper, field);
+      if (charCount(field, event.target.value) > field.maxLength) {
+        setFieldError(wrapper, `Máximo ${field.maxLength} caracteres. Elimina ${charCount(field, event.target.value) - field.maxLength}.`);
+      }
+    }
   });
 
   /* Validación en línea: al salir de un campo se revisa solo ese campo. */

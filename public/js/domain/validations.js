@@ -64,12 +64,13 @@ function checkField(resource, field, data, editing) {
   /* Texto */
   if (["text", "textarea", "email", "tel"].includes(field.type || "text")) {
     const text = String(value);
+    const length = [...text].length; /* los emojis cuentan como 1 carácter */
     if (!text.trim()) return `Completa «${field.label}».`;
-    if (field.minLength && text.length < field.minLength) {
-      return `Debe tener al menos ${field.minLength} caracteres (tiene ${text.length}).`;
+    if (field.minLength && length < field.minLength) {
+      return `Debe tener al menos ${field.minLength} caracteres (tiene ${length}).`;
     }
-    if (field.maxLength && text.length > field.maxLength) {
-      return `Máximo ${field.maxLength} caracteres (tiene ${text.length}).`;
+    if (field.maxLength && length > field.maxLength) {
+      return `Máximo ${field.maxLength} caracteres (tiene ${length}). Elimina ${length - field.maxLength}.`;
     }
     if (field.type === "email" && !EMAIL.test(text)) {
       return "Escribe un correo electrónico válido, por ejemplo nombre@correo.com.";
