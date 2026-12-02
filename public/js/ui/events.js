@@ -1,36 +1,118 @@
-/* Eventos generales de la interfaz: navegación, tabla, búsqueda, menú móvil y atajos */
+/* Eventos generales: navegación, acciones de tabla, búsqueda y atajos. */
 import { state } from "../core/state.js";
-import { $ } from "../core/utils.js";
-import { render, empties } from "./render.js";
+import { $, debounce } from "../core/utils.js";
+import { render } from "./render.js";
 import { refresh } from "./refresh.js";
 import { openSheet, closeSheet } from "./form.js";
-import { ask, askDelete } from "./delete.js";
+import { askDelete, askCleanPrograms } from "./delete.js";
+import { toggleNavGroup, expandNavGroupFor } from "./nav.js";
+import { closeNavDrawer } from "./sidebar.js";
 
-const closeNav = () => document.body.classList.remove("nav-open");
+function navigate(key) {
+  if (key !== state.cur) {
+    state.cur = key;
+    state.q = "";
+    state.filter = "all";
+    $("#q").value = "";
+  }
+  closeNavDrawer();
+  expandNavGroupFor(key);
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
 
 export function initEvents() {
-  $("#nav").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-r]");
-    if (!b) return;
-    state.cur = b.dataset.r;
-    state.q = "";
-    $("#q").value = "";
-    closeNav();
+  /* Barra lateral */
+  $("#sidebar").addEventListener("click", (event) => {
+    const group = event.target.closest("[data-group-toggle]");
+    if (group) return toggleNavGroup(Number(group.dataset.groupToggle));
+
+    const trigger = event.target.closest("[data-go]");
+    if (trigger) navigate(trigger.dataset.go);
+  });
+
+  /* Contenido: tarjetas, filtros, filas y accesos rápidos */
+  $("#content").addEventListener("click", (event) => {
+    const go = event.target.closest("[data-go]");
+    if (go) return navigate(go.dataset.go);
+
+    const quick = event.target.closest("[data-quick]");
+    if (quick) return openSheet(quick.dataset.quick);
+
+    const add = event.target.closest("[data-add]");
+    if (add && state.cur !== "resumen") return openSheet(state.cur);
+
+    const clear = event.target.closest("[data-clear]");
+    if (clear) {
+      state.q = "";
+      state.filter = "all";
+      $("#q").value = "";
+      return render();
+    }
+
+    const filter = event.target.closest("[data-filter]");
+    if (filter) {
+      state.filter = filter.dataset.filter;
+      return render();
+    }
+
+    const action = event.target.closest("[data-act]");
+    if (!action) return;
+
+    const row = action.closest("tr");
+    if (!row) return;
+
+    if (action.dataset.act === "edit") openSheet(state.cur, row.dataset.id);
+    if (action.dataset.act === "delete") askDelete(row.dataset.id);
+  });
+
+  /* Avisos */
+  $("#notice").addEventListener("click", (event) => {
+    if (event.target.closest("[data-retry]")) return refresh();
+    if (event.target.closest("[data-clean]")) return askCleanPrograms();
+  });
+
+  /* Cabecera */
+  $("#add").addEventListener("click", () => {
+    if (state.cur !== "resumen") openSheet(state.cur);
+  });
+
+  const applySearch = debounce((value) => {
+    state.q = value.trim().toLowerCase();
     render();
+  }, 130);
+
+  $("#q").addEventListener("input", (event) => applySearch(event.target.value));
+
+  $("#scrim").addEventListener("click", () => {
+    if (document.body.classList.contains("sheet-open")) closeSheet();
+    closeNavDrawer();
   });
-  $("#tb").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-a]");
-    if (!b) return;
-    const id = b.closest("tr").dataset.id;
-    if (b.dataset.a === "e") openSheet(id); else askDelete(id);
+
+  /* Atajos de teclado */
+  document.addEventListener("keydown", (event) => {
+    const active = document.activeElement;
+    const typing = active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
+    const wantSearch =
+      (event.key === "/" && !typing) ||
+      ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k");
+
+    if (wantSearch) {
+      if (state.cur !== "resumen" && !document.body.classList.contains("sheet-open") && !$("#dlg").open) {
+        event.preventDefault();
+        $("#q").focus();
+        $("#q").select();
+      }
+      return;
+    }
+
+    if (event.key === "Escape") {
+      if ($("#dlg").open) return;
+      if (document.body.classList.contains("sheet-open")) {
+        closeSheet();
+        return;
+      }
+      closeNavDrawer();
+    }
   });
-  $("#notice").addEventListener("click", (e) => {
-    if (e.target.closest("[data-a=retry]")) return refresh();
-    if (e.target.closest("[data-a=clean]")) ask("Eliminar programas vacíos", `Se eliminarán ${empties().length} programas que solo tienen ID, sin ningún dato.`, empties().map((p) => ["programas", p.id]));
-  });
-  $("#add").onclick = () => openSheet();
-  $("#scrim").onclick = () => { closeSheet(); closeNav(); };
-  $("#menu").onclick = () => document.body.classList.add("nav-open");
-  $("#q").addEventListener("input", (e) => { state.q = e.target.value.trim().toLowerCase(); render(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSheet(); closeNav(); } });
 }

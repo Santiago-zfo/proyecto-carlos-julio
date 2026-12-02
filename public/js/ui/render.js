@@ -1,29 +1,105 @@
-/* Dibuja menú, tabla y avisos según el estado actual */
+/* Orquestador de la vista: cabecera, avisos, navegación y contenido. */
 import { state } from "../core/state.js";
-import { $, esc } from "../core/utils.js";
+import { $, esc, capitalize } from "../core/utils.js";
 import { API_BASE } from "../config.js";
-import { S, RES } from "../data/schema.js";
+import { RESOURCES } from "../data/schema.js";
+import { renderNav, renderConnection } from "./nav.js";
+import { dashboardHTML } from "./dashboard.js";
+import { moduleHTML } from "./table.js";
+import { icon } from "./icons.js";
 
-export const empties = () => state.db.programas.filter((p) => !p.nombre && !p.codigo);
+const LONG_DATE = new Intl.DateTimeFormat("es-CO", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+const emptyPrograms = () =>
+  (state.db.programas || []).filter((row) => !row.nombre && !row.codigo);
+
+let lastCur = null;
+let enterTimer = 0;
+
+function headerFor() {
+  if (state.cur === "resumen") {
+    return {
+      eyebrow: "Inicio",
+      title: "Resumen general",
+      sub: `${capitalize(LONG_DATE.format(new Date()))} · Vista general del panel`,
+    };
+  }
+
+  const model = RESOURCES[state.cur];
+  return { eyebrow: model.eyebrow, title: model.label, sub: model.description };
+}
+
+function noticeHTML() {
+  if (!state.online) {
+    return `
+      <div class="banner banner-danger">
+        <span class="banner-icon">${icon("wifiOff")}</span>
+        <div class="banner-body">
+          <strong>No hay conexión con json-server</strong>
+          <span>No se pudieron cargar los datos desde <code>${esc(API_BASE)}</code>. Ejecuta <code>npm start</code> y vuelve a intentar.</span>
+        </div>
+        <button type="button" class="btn" data-retry>${icon("refresh")} Reintentar</button>
+      </div>
+    `;
+  }
+
+  const empty = emptyPrograms();
+  if (empty.length) {
+    return `
+      <div class="banner">
+        <span class="banner-icon">${icon("alert")}</span>
+        <div class="banner-body">
+          <strong>Hay ${empty.length} ${empty.length === 1 ? "programa" : "programas"} sin datos</strong>
+          <span>Son registros que solo tienen ID. Puedes eliminarlos para dejar la base limpia.</span>
+        </div>
+        <button type="button" class="btn" data-clean>Limpiar</button>
+      </div>
+    `;
+  }
+
+  return "";
+}
 
 export function render() {
-  const { db, cur, q, online } = state;
-  const s = S[cur];
-  $("#title").textContent = s.label;
-  $("#sub").textContent = s.sub;
-  $("#add").disabled = !online;
-  $("#nav").innerHTML = RES.map((r) => `<button type="button" data-r="${r}" class="${r === cur ? "on" : ""}">${S[r].label}<span class="n">${db[r].length}</span></button>`).join("");
+  const isDashboard = state.cur === "resumen";
+  const header = headerFor();
 
-  const rows = db[cur].map((r) => ({ r, cells: s.c.map(([, fn]) => fn(r)) }));
-  const list = q ? rows.filter((x) => (x.r.id + " " + x.cells.join(" ")).replace(/<[^>]+>/g, "").toLowerCase().includes(q)) : rows;
-  $("#count").textContent = `${list.length} de ${rows.length} registros`;
-  $("#th").innerHTML = `<tr><th>ID</th>${s.c.map(([l]) => `<th>${l}</th>`).join("")}<th></th></tr>`;
-  $("#tb").innerHTML = list.length
-    ? list.map(({ r, cells }) => `<tr data-id="${esc(r.id)}"><td class="id" data-l="ID" title="${esc(r.id)}">${esc(r.id)}</td>${cells.map((c, i) => `<td data-l="${s.c[i][0]}">${c || "—"}</td>`).join("")}<td class="act"><button type="button" class="btn sm" data-a="e">Editar</button><button type="button" class="btn sm del" data-a="d">Eliminar</button></td></tr>`).join("")
-    : `<tr><td class="empty" colspan="${s.c.length + 2}">${q ? "Ningún registro coincide con la búsqueda." : online ? `Aún no hay ${s.label.toLowerCase()}. Usa «Nuevo registro» para crear el primero.` : "Sin datos: el servidor no responde."}</td></tr>`;
+  renderNav();
+  renderConnection();
 
-  let n = "";
-  if (!online) n = `<div class="note bad"><span>No hay conexión con json-server en <code>${esc(API_BASE)}</code>. Ejecuta <code>npm start</code> en la carpeta del proyecto.</span><button type="button" class="btn sm" data-a="retry">Reintentar</button></div>`;
-  else if (cur === "programas" && empties().length) n = `<div class="note"><span>Hay ${empties().length} programas vacíos (solo tienen ID).</span><button type="button" class="btn sm" data-a="clean">Eliminar vacíos</button></div>`;
-  $("#notice").innerHTML = n;
+  document.body.dataset.view = isDashboard ? "resumen" : "modulo";
+  $("#eyebrow").textContent = header.eyebrow;
+  $("#title").textContent = header.title;
+  $("#sub").textContent = header.sub;
+
+  if (isDashboard) {
+    state.q = "";
+    $("#q").value = "";
+  }
+
+  const model = isDashboard ? null : RESOURCES[state.cur];
+  const addText = model ? model.newLabel : "Nuevo registro";
+  const addLabel = $("#add span");
+  if (addLabel) addLabel.textContent = addText;
+  $("#add").setAttribute("aria-label", addText);
+  $("#add").disabled = !state.online;
+
+  $("#notice").innerHTML = noticeHTML();
+  const content = $("#content");
+  content.innerHTML = isDashboard ? dashboardHTML() : moduleHTML();
+
+  /* Pequeña entrada solo al cambiar de sección (no al buscar o filtrar). */
+  if (lastCur !== state.cur) {
+    lastCur = state.cur;
+    content.classList.remove("is-entering");
+    void content.offsetWidth;
+    content.classList.add("is-entering");
+    clearTimeout(enterTimer);
+    enterTimer = setTimeout(() => content.classList.remove("is-entering"), 380);
+  }
 }

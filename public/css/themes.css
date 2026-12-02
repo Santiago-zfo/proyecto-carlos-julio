@@ -1,35 +1,158 @@
-/* Capa 1 · Tokens de diseño y temas (claro / oscuro).
-   Todo color de la interfaz sale de aquí: para cambiar la paleta basta tocar este archivo. */
-:root{
-  color-scheme:light;
-  --head:"Bricolage Grotesque",system-ui,sans-serif; --body:"Instrument Sans",system-ui,sans-serif;
+/* ============================================================
+   Capa 1 · Tokens de diseño y temas
+   Todos los colores, sombras y radios viven aquí.
+   Cambiar la paleta completa = editar este archivo.
+   ============================================================ */
 
-  --bg:#edf1f0; --card:#fff; --line:#d8e1df;
-  --txt:#14231f; --mut:#5a6e69; --heading:#0f2f2b;
-  --gold:#f2b632;
-  --pri:#0f5c52; --pri-h:#0a463e; --on-pri:#fff; --focus-line:#0f5c52; --focus-ring:rgba(15,92,82,.18);
-  --ok:#17693f; --okb:#e0f2e8; --off:#7a4b0c; --offb:#fbefd5; --err:#a62a1f; --errb:#fbe4e0; --dng:#a62a1f;
+:root {
+  color-scheme: light;
 
-  --side-bg:#0f2f2b; --side-hover:#1b4640; --side-txt:#d6e8e4;
-  --th-bg:#f7faf9; --row-hover:#f6faf9;
-  --btn-hover-bg:#f6f9f8; --btn-hover-line:#aebfbc;
-  --input-bg:#fff; --input-line:#b9c8c5;
-  --note-line:#e8cf9c; --note-bad-line:#e9b3ab; --code-bg:rgba(0,0,0,.08);
-  --scrim:rgba(15,47,43,.5); --toast-bg:#0f2f2b; --shadow-sheet:rgba(0,0,0,.18);
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas, monospace;
+
+  /* Superficies */
+  --bg: #f4f7f6;
+  --surface: #ffffff;
+  --surface-2: #f8fbfa;
+  --surface-3: #edf3f1;
+  --row-hover: #f6faf9;
+  --topbar-bg: rgba(244, 247, 246, 0.82);
+
+  /* Texto */
+  --text: #10231f;
+  --heading: #0a2622;
+  --muted: #5e746e;
+
+  /* Líneas */
+  --line: #e2eae7;
+  --line-strong: #cbd9d5;
+
+  /* Marca */
+  --brand: #0f766e;
+  --brand-strong: #0b5d56;
+  --brand-soft: #e4f4f1;
+  --accent: #14b8a6;
+  --gold: #f0b429;
+  --on-brand: #ffffff;
+  --danger-strong: #8f1c12;
+  --on-danger: #ffffff;
+
+  /* Estados */
+  --ok: #157347;
+  --ok-soft: #e3f5ea;
+  --warn: #9a6100;
+  --warn-soft: #fdf1d6;
+  --danger: #b42318;
+  --danger-soft: #fde9e6;
+  --info: #0e6f8c;
+  --info-soft: #e2f3f8;
+
+  /* Tonos de tarjetas */
+  --tone-emerald: #0f766e;
+  --tone-emerald-soft: #e2f4f0;
+  --tone-sky: #0e7490;
+  --tone-sky-soft: #e3f2f7;
+  --tone-violet: #6d4acb;
+  --tone-violet-soft: #efebfd;
+  --tone-amber: #a45c06;
+  --tone-amber-soft: #fdf0d9;
+
+  /* Portada del resumen */
+  --hero-bg: linear-gradient(135deg, #0a4f49 0%, #0f766e 52%, #16a394 100%);
+  --hero-glow: rgba(94, 234, 212, 0.4);
+  --hero-line: rgba(255, 255, 255, 0.18);
+  --hero-ink: #ffffff;
+  --hero-muted: rgba(255, 255, 255, 0.8);
+  --topbar-shadow: 0 18px 38px -38px rgba(6, 28, 24, 0.55);
+
+  /* Sidebar (oscuro en ambos temas) */
+  --side-bg: linear-gradient(180deg, #0c2f29 0%, #08241f 52%, #061c18 100%);
+  --side-text: #c8ded8;
+  --side-muted: #7fa39b;
+  --side-line: rgba(255, 255, 255, 0.09);
+  --side-hover: rgba(255, 255, 255, 0.07);
+  --side-active: linear-gradient(90deg, rgba(20, 184, 166, 0.24), rgba(20, 184, 166, 0.06));
+
+  /* Efectos */
+  --ring: 0 0 0 4px rgba(20, 184, 166, 0.17);
+  --danger-ring: 0 0 0 3px rgba(180, 35, 24, 0.15);
+  --shadow-xs: 0 1px 2px rgba(12, 38, 33, 0.05);
+  --shadow-sm: 0 6px 18px -10px rgba(12, 38, 33, 0.22);
+  --shadow-md: 0 18px 38px -22px rgba(12, 38, 33, 0.35);
+  --shadow-lg: 0 28px 70px -24px rgba(6, 28, 24, 0.42);
+  --scrim: rgba(6, 28, 24, 0.48);
+
+  /* Radios */
+  --radius-sm: 9px;
+  --radius: 13px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
 }
 
-:root[data-theme="dark"]{
-  color-scheme:dark;
+:root[data-theme="dark"] {
+  color-scheme: dark;
 
-  --bg:#0b1412; --card:#13211e; --line:#26403b;
-  --txt:#e4efec; --mut:#93aaa4; --heading:#eaf5f2;
-  --pri:#1b7f70; --pri-h:#15665a; --focus-line:#4ec8b4; --focus-ring:rgba(78,200,180,.28);
-  --ok:#74d6a0; --okb:#173a2b; --off:#f1c978; --offb:#3b2e14; --err:#ff9d90; --errb:#432220; --dng:#c0392b;
+  --bg: #07110f;
+  --surface: #0f1d1a;
+  --surface-2: #132521;
+  --surface-3: #1a2e29;
+  --row-hover: #142723;
+  --topbar-bg: rgba(7, 17, 15, 0.82);
 
-  --side-bg:#08100e; --side-hover:#15302b; --side-txt:#c4d9d4;
-  --th-bg:#192a27; --row-hover:#172a26;
-  --btn-hover-bg:#1c312d; --btn-hover-line:#3a5c55;
-  --input-bg:#0e1917; --input-line:#3a5750;
-  --note-line:#6b5522; --note-bad-line:#7a3a33; --code-bg:rgba(255,255,255,.12);
-  --scrim:rgba(0,0,0,.65); --toast-bg:#26433d; --shadow-sheet:rgba(0,0,0,.5);
+  --text: #e6f1ee;
+  --heading: #f0f8f5;
+  --muted: #91a9a3;
+
+  --line: #223a34;
+  --line-strong: #33524b;
+
+  --brand: #22b8a6;
+  --brand-strong: #17998a;
+  --brand-soft: #12332d;
+  --accent: #2dd4bf;
+  --on-brand: #04211d;
+  --danger-strong: #ffb4aa;
+  --on-danger: #2a0d09;
+
+  --ok: #72d69f;
+  --ok-soft: #143328;
+  --warn: #f0c473;
+  --warn-soft: #382c13;
+  --danger: #ff9c8f;
+  --danger-soft: #3d211e;
+  --info: #7cd3ea;
+  --info-soft: #122f38;
+
+  --tone-emerald: #4fd6c2;
+  --tone-emerald-soft: #12332d;
+  --tone-sky: #6fd0e8;
+  --tone-sky-soft: #102f38;
+  --tone-violet: #b3a2f5;
+  --tone-violet-soft: #241f3d;
+  --tone-amber: #f2c879;
+  --tone-amber-soft: #352b16;
+
+  /* Portada del resumen */
+  --hero-bg: linear-gradient(135deg, #0b3b36 0%, #0d5b54 52%, #0f766e 100%);
+  --hero-glow: rgba(45, 212, 191, 0.32);
+  --hero-line: rgba(255, 255, 255, 0.14);
+  --hero-ink: #f1fffb;
+  --hero-muted: rgba(226, 245, 240, 0.76);
+  --topbar-shadow: 0 18px 38px -38px rgba(0, 0, 0, 0.9);
+
+  --side-bg: linear-gradient(180deg, #0a211d 0%, #071916 55%, #051310 100%);
+  --side-text: #c2d8d2;
+  --side-muted: #7c9c95;
+  --side-line: rgba(255, 255, 255, 0.08);
+  --side-hover: rgba(255, 255, 255, 0.06);
+  --side-active: linear-gradient(90deg, rgba(45, 212, 191, 0.22), rgba(45, 212, 191, 0.04));
+
+  --ring: 0 0 0 4px rgba(45, 212, 191, 0.22);
+  --danger-ring: 0 0 0 3px rgba(255, 156, 143, 0.18);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 8px 22px -12px rgba(0, 0, 0, 0.55);
+  --shadow-md: 0 20px 42px -24px rgba(0, 0, 0, 0.65);
+  --shadow-lg: 0 32px 80px -28px rgba(0, 0, 0, 0.8);
+  --scrim: rgba(0, 0, 0, 0.62);
 }

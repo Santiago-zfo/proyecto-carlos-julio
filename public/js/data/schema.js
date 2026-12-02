@@ -1,92 +1,194 @@
-/* Modelo: columnas visibles (c), campos del formulario (f) y claves foráneas (fk) de cada recurso */
-import { state } from "../core/state.js";
-import { esc, today } from "../core/utils.js";
-import { NOTA_APRUEBA } from "../config.js";
-import { by, full, matLabel, bo, st, t } from "./helpers.js";
+/* ============================================================
+   Modelo de datos declarativo.
+   Aquí se define cada recurso: etiquetas, columnas de la tabla,
+   campos del formulario, relaciones y filtros.
+   No contiene HTML: la capa de interfaz interpreta estos datos.
+   ============================================================ */
 
-export const S = {
+import { state } from "../core/state.js";
+import { NOTA_APRUEBA } from "../config.js";
+import { by, full, matLabel } from "./helpers.js";
+
+const aprobado = (nota) => Number(nota) >= NOTA_APRUEBA;
+
+export const RESOURCES = {
   programas: {
-    label: "Programas", one: "programa", sub: "Oferta de formación del centro",
-    n: (r) => r.nombre || "registro vacío",
-    c: [["Programa", (r) => (r.nombre ? `<b>${esc(r.nombre)}</b>` : `<span class="b">Registro vacío</span>`)], ["Código", t("codigo")], ["Nivel", t("nivel")], ["Duración", (r) => (r.duracion ? r.duracion + " meses" : "")], ["Estado", (r) => bo(r.estado)]],
-    f: [
-      { k: "nombre", l: "Nombre del programa", r: 1 },
-      { k: "codigo", l: "Código", r: 1, u: 1 },
-      { k: "nivel", l: "Nivel", t: "sel", o: ["Técnico", "Tecnólogo", "Profesional", "Especialización"] },
-      { k: "duracion", l: "Duración (meses)", t: "number", r: 1, min: 1, d: 12 },
-      { k: "estado", l: "Estado", t: "bool" },
+    label: "Programas",
+    singular: "programa",
+    newLabel: "Nuevo programa",
+    first: "el primer programa",
+    eyebrow: "Oferta formativa",
+    description: "Programas de formación que ofrece el centro.",
+    icon: "book",
+    tone: "tone-emerald",
+    name: (row) => row.nombre || "Registro vacío",
+    columns: [
+      { key: "nombre", label: "Programa", type: "primary" },
+      { key: "codigo", label: "Código", type: "code" },
+      { key: "nivel", label: "Nivel", type: "text" },
+      { key: "duracion", label: "Duración", type: "number", suffix: " meses" },
+      { key: "estado", label: "Estado", type: "bool" },
     ],
+    fields: [
+      { key: "nombre", label: "Nombre del programa", type: "text", required: true, span: 2, placeholder: "Ej. Análisis y Desarrollo de Software" },
+      { key: "codigo", label: "Código", type: "text", required: true, unique: true, placeholder: "Ej. ADSO", hint: "Identificador corto del programa." },
+      { key: "nivel", label: "Nivel de formación", type: "select", options: ["Técnico", "Tecnólogo", "Profesional", "Especialización"] },
+      { key: "duracion", label: "Duración (meses)", type: "number", required: true, min: 1, max: 120, default: 12 },
+      { key: "estado", label: "Estado", type: "switch", default: true, hint: "Los programas inactivos dejan de ofertarse." },
+    ],
+    filterLabel: "Estado",
+    filterOf: (row) => (row.estado === false ? "Inactivo" : "Activo"),
   },
+
   aprendices: {
-    label: "Aprendices", one: "aprendiz", sub: "Personas inscritas en formación",
-    n: full,
-    c: [["Documento", t("documento")], ["Nombre", (r) => `<b>${esc(full(r))}</b>`], ["Correo", t("correo")], ["Teléfono", t("telefono")], ["Ciudad", t("ciudad")], ["Estado", (r) => st(r.estado)]],
-    f: [
-      { k: "documento", l: "Documento", r: 1, u: 1 },
-      { k: "nombres", l: "Nombres", r: 1 },
-      { k: "apellidos", l: "Apellidos", r: 1 },
-      { k: "correo", l: "Correo", t: "email", r: 1, u: 1 },
-      { k: "telefono", l: "Teléfono", t: "tel", r: 1 },
-      { k: "fechaNacimiento", l: "Fecha de nacimiento", t: "date", r: 1, d: "2003-01-01" },
-      { k: "ciudad", l: "Ciudad", r: 1, d: "Neiva" },
-      { k: "estado", l: "Estado", t: "sel", o: ["Activo", "Inactivo"] },
+    label: "Aprendices",
+    singular: "aprendiz",
+    newLabel: "Nuevo aprendiz",
+    first: "el primer aprendiz",
+    eyebrow: "Personas",
+    description: "Personas inscritas en los programas de formación.",
+    icon: "users",
+    tone: "tone-sky",
+    name: (row) => full(row) || "Aprendiz sin nombre",
+    columns: [
+      { key: "nombres", label: "Aprendiz", type: "person", value: full, secondary: (row) => row.documento },
+      { key: "correo", label: "Correo", type: "text" },
+      { key: "telefono", label: "Teléfono", type: "text" },
+      { key: "ciudad", label: "Ciudad", type: "text" },
+      { key: "estado", label: "Estado", type: "status" },
     ],
+    fields: [
+      { key: "nombres", label: "Nombres", type: "text", required: true, placeholder: "Ej. Juan David" },
+      { key: "apellidos", label: "Apellidos", type: "text", required: true, placeholder: "Ej. Pérez López" },
+      { key: "documento", label: "Documento", type: "text", required: true, unique: true, placeholder: "Ej. 1001234567" },
+      { key: "telefono", label: "Teléfono", type: "tel", required: true, placeholder: "Ej. 3001234567" },
+      { key: "correo", label: "Correo electrónico", type: "email", required: true, unique: true, span: 2, placeholder: "nombre@correo.com" },
+      { key: "fechaNacimiento", label: "Fecha de nacimiento", type: "date", required: true, default: "2003-01-01" },
+      { key: "ciudad", label: "Ciudad", type: "text", required: true, default: "Neiva" },
+      { key: "estado", label: "Estado", type: "select", options: ["Activo", "Inactivo"], default: "Activo", span: 2 },
+    ],
+    filterLabel: "Estado",
+    filterOf: (row) => row.estado || "",
   },
+
   instructores: {
-    label: "Instructores", one: "instructor", sub: "Equipo docente",
-    n: full,
-    c: [["Documento", t("documento")], ["Nombre", (r) => `<b>${esc(full(r))}</b>`], ["Especialidad", t("especialidad")], ["Correo", t("correo")], ["Estado", (r) => bo(r.estado)]],
-    f: [
-      { k: "documento", l: "Documento", r: 1, u: 1 },
-      { k: "nombres", l: "Nombres", r: 1 },
-      { k: "apellidos", l: "Apellidos", r: 1 },
-      { k: "correo", l: "Correo", t: "email", r: 1, u: 1 },
-      { k: "especialidad", l: "Especialidad", r: 1 },
-      { k: "estado", l: "Estado", t: "bool" },
+    label: "Instructores",
+    singular: "instructor",
+    newLabel: "Nuevo instructor",
+    first: "el primer instructor",
+    eyebrow: "Personas",
+    description: "Equipo docente y especialidad de cada instructor.",
+    icon: "userCheck",
+    tone: "tone-violet",
+    name: (row) => full(row) || "Instructor sin nombre",
+    columns: [
+      { key: "nombres", label: "Instructor", type: "person", value: full, secondary: (row) => row.documento },
+      { key: "especialidad", label: "Especialidad", type: "text" },
+      { key: "correo", label: "Correo", type: "text" },
+      { key: "estado", label: "Estado", type: "bool" },
     ],
+    fields: [
+      { key: "nombres", label: "Nombres", type: "text", required: true, placeholder: "Ej. Carlos" },
+      { key: "apellidos", label: "Apellidos", type: "text", required: true, placeholder: "Ej. Ramírez" },
+      { key: "documento", label: "Documento", type: "text", required: true, unique: true, placeholder: "Ej. 12345678" },
+      { key: "correo", label: "Correo electrónico", type: "email", required: true, unique: true, placeholder: "nombre@correo.com" },
+      { key: "especialidad", label: "Especialidad", type: "text", required: true, span: 2, placeholder: "Ej. Desarrollo de Software" },
+      { key: "estado", label: "Estado", type: "switch", default: true, hint: "Un instructor inactivo no puede recibir nuevos cursos." },
+    ],
+    filterLabel: "Estado",
+    filterOf: (row) => (row.estado === false ? "Inactivo" : "Activo"),
   },
+
   cursos: {
-    label: "Cursos", one: "curso", sub: "Cursos y su instructor a cargo",
-    n: (r) => r.nombre,
-    c: [["Curso", (r) => `<b>${esc(r.nombre)}</b>`], ["Horas", t("horas")], ["Instructor", (r) => esc(full(by("instructores", r.instructorId)) || "Instructor #" + r.instructorId)], ["Especialidad", (r) => esc(by("instructores", r.instructorId)?.especialidad)], ["Estado", (r) => st(r.estado)]],
-    f: [
-      { k: "nombre", l: "Nombre del curso", r: 1 },
-      { k: "descripcion", l: "Descripción", r: 1 },
-      { k: "horas", l: "Horas", t: "number", r: 1, min: 1, d: 40 },
-      { k: "instructorId", l: "Instructor", t: "sel", fk: 1, o: () => state.db.instructores.map((i) => [i.id, full(i)]) },
-      { k: "estado", l: "Estado", t: "sel", o: ["Disponible", "No disponible"] },
+    label: "Cursos",
+    singular: "curso",
+    newLabel: "Nuevo curso",
+    first: "el primer curso",
+    eyebrow: "Académico",
+    description: "Cursos disponibles y el instructor a cargo.",
+    icon: "cap",
+    tone: "tone-amber",
+    name: (row) => row.nombre || "Curso sin nombre",
+    columns: [
+      { key: "nombre", label: "Curso", type: "primary" },
+      { key: "descripcion", label: "Descripción", type: "text", clip: true },
+      { key: "instructorId", label: "Instructor", type: "person", value: (row) => full(by("instructores", row.instructorId)) || "Sin asignar", secondary: (row) => by("instructores", row.instructorId)?.especialidad || "" },
+      { key: "horas", label: "Horas", type: "number", suffix: " h" },
+      { key: "estado", label: "Estado", type: "status" },
     ],
+    fields: [
+      { key: "nombre", label: "Nombre del curso", type: "text", required: true, span: 2, placeholder: "Ej. Fundamentos de Java" },
+      { key: "descripcion", label: "Descripción", type: "textarea", required: true, span: 2, placeholder: "¿De qué trata el curso?" },
+      { key: "horas", label: "Horas", type: "number", required: true, min: 1, max: 500, default: 40 },
+      { key: "instructorId", label: "Instructor", type: "select", required: true, fk: true, optionResource: "instructores", options: () => (state.db.instructores || []).map((item) => [item.id, full(item)]) },
+      { key: "estado", label: "Estado", type: "select", options: ["Disponible", "No disponible"], default: "Disponible", span: 2 },
+    ],
+    filterLabel: "Estado",
+    filterOf: (row) => row.estado || "",
   },
+
   matriculas: {
-    label: "Matrículas", one: "matrícula", sub: "Aprendices inscritos en cada curso",
-    n: matLabel,
-    c: [["Aprendiz", (r) => `<b>${esc(full(by("aprendices", r.aprendizId)) || "Aprendiz #" + r.aprendizId)}</b>`], ["Curso", (r) => esc(by("cursos", r.cursoId)?.nombre || "Curso #" + r.cursoId)], ["Ciudad", (r) => esc(by("aprendices", r.aprendizId)?.ciudad)], ["Fecha", t("fechaMatricula")], ["Estado", (r) => st(r.estado)]],
-    f: [
-      { k: "aprendizId", l: "Aprendiz", t: "sel", fk: 1, o: () => state.db.aprendices.map((a) => [a.id, full(a)]) },
-      { k: "cursoId", l: "Curso", t: "sel", fk: 1, o: () => state.db.cursos.map((c) => [c.id, c.nombre]) },
-      { k: "fechaMatricula", l: "Fecha de matrícula", t: "date", r: 1, d: today() },
-      { k: "estado", l: "Estado", t: "sel", o: ["Matriculado", "Retirado"] },
+    label: "Matrículas",
+    singular: "matrícula",
+    newLabel: "Nueva matrícula",
+    first: "la primera matrícula",
+    eyebrow: "Académico",
+    description: "Aprendices inscritos en cada curso.",
+    icon: "clipboard",
+    tone: "tone-emerald",
+    name: (row) => matLabel(row) || "Matrícula sin datos",
+    columns: [
+      { key: "aprendizId", label: "Aprendiz", type: "person", value: (row) => full(by("aprendices", row.aprendizId)) || `Aprendiz #${row.aprendizId}`, secondary: (row) => by("aprendices", row.aprendizId)?.documento || "" },
+      { key: "cursoId", label: "Curso", type: "text", value: (row) => by("cursos", row.cursoId)?.nombre || `Curso #${row.cursoId}` },
+      { key: "fechaMatricula", label: "Fecha", type: "date" },
+      { key: "estado", label: "Estado", type: "status" },
     ],
+    fields: [
+      { key: "aprendizId", label: "Aprendiz", type: "select", required: true, fk: true, span: 2, optionResource: "aprendices", options: () => (state.db.aprendices || []).map((item) => [item.id, `${full(item)} · ${item.documento || "sin documento"}`]) },
+      { key: "cursoId", label: "Curso", type: "select", required: true, fk: true, span: 2, optionResource: "cursos", options: () => (state.db.cursos || []).map((item) => [item.id, item.nombre]) },
+      { key: "fechaMatricula", label: "Fecha de matrícula", type: "date", required: true, default: new Date().toISOString().slice(0, 10) },
+      { key: "estado", label: "Estado", type: "select", options: ["Matriculado", "Retirado"], default: "Matriculado" },
+    ],
+    filterLabel: "Estado",
+    filterOf: (row) => row.estado || "",
   },
+
   calificaciones: {
-    label: "Calificaciones", one: "calificación", sub: `Notas por matrícula (aprueba desde ${NOTA_APRUEBA}.0)`,
-    n: (r) => `Nota ${r.nota} · ${by("matriculas", r.matriculaId) ? matLabel(by("matriculas", r.matriculaId)) : "matrícula #" + r.matriculaId}`,
-    c: [["Aprendiz", (r) => { const m = by("matriculas", r.matriculaId); return `<b>${esc(m ? full(by("aprendices", m.aprendizId)) : "Desconocido")}</b>`; }], ["Curso", (r) => esc(by("cursos", by("matriculas", r.matriculaId)?.cursoId)?.nombre || "Desconocido")], ["Nota", t("nota")], ["Observación", t("observacion")], ["Resultado", (r) => `<span class="b ${Number(r.nota) >= NOTA_APRUEBA ? "ok" : "err"}">${Number(r.nota) >= NOTA_APRUEBA ? "Aprobado" : "Refuerzo"}</span>`], ["Fecha", t("fecha")]],
-    f: [
-      { k: "matriculaId", l: "Matrícula", t: "sel", fk: 1, o: () => state.db.matriculas.map((m) => [m.id, matLabel(m)]) },
-      { k: "nota", l: "Nota (0.0 a 5.0)", t: "number", r: 1, min: 0, max: 5, step: "0.1", d: 3.5 },
-      { k: "observacion", l: "Observación", r: 1 },
-      { k: "fecha", l: "Fecha", t: "date", r: 1, d: today() },
+    label: "Calificaciones",
+    singular: "calificación",
+    newLabel: "Nueva calificación",
+    first: "la primera calificación",
+    eyebrow: "Académico",
+    description: `Notas por matrícula. Se aprueba desde ${NOTA_APRUEBA}.0 sobre 5.0.`,
+    icon: "award",
+    tone: "tone-violet",
+    name: (row) => `Nota ${row.nota} · ${matLabel(by("matriculas", row.matriculaId)) || "matrícula sin datos"}`,
+    columns: [
+      { key: "matriculaId", label: "Aprendiz", type: "person", value: (row) => full(by("aprendices", by("matriculas", row.matriculaId)?.aprendizId)) || "Desconocido", secondary: (row) => by("cursos", by("matriculas", row.matriculaId)?.cursoId)?.nombre || "" },
+      { key: "nota", label: "Nota", type: "score" },
+      { key: "observacion", label: "Observación", type: "text", clip: true },
+      { key: "resultado", label: "Resultado", type: "status", value: (row) => (aprobado(row.nota) ? "Aprobado" : "Refuerzo") },
+      { key: "fecha", label: "Fecha", type: "date" },
     ],
+    fields: [
+      { key: "matriculaId", label: "Matrícula", type: "select", required: true, fk: true, span: 2, optionResource: "matriculas", options: () => (state.db.matriculas || []).map((item) => [item.id, matLabel(item)]) },
+      { key: "nota", label: "Nota (0.0 a 5.0)", type: "number", required: true, min: 0, max: 5, step: "0.1", default: 3.5 },
+      { key: "fecha", label: "Fecha", type: "date", required: true, default: new Date().toISOString().slice(0, 10) },
+      { key: "observacion", label: "Observación", type: "textarea", required: true, span: 2, placeholder: "Comentario sobre el desempeño" },
+    ],
+    filterLabel: "Resultado",
+    filterOf: (row) => (aprobado(row.nota) ? "Aprobado" : "Refuerzo"),
   },
 };
 
-export const RES = Object.keys(S);
+export const RES = Object.keys(RESOURCES);
 
-/* Qué registros dependen de otro (se eliminan en cascada, con confirmación) */
-export const DEP = {
-  aprendices: [["matriculas", "aprendizId"]],
-  cursos: [["matriculas", "cursoId"]],
-  instructores: [["cursos", "instructorId"]],
-  matriculas: [["calificaciones", "matriculaId"]],
+export const NAV_GROUPS = [
+  { label: "General", items: ["resumen"] },
+  { label: "Académico", items: ["programas", "cursos", "matriculas", "calificaciones"] },
+  { label: "Personas", items: ["aprendices", "instructores"] },
+];
+
+export const NAV_META = {
+  resumen: { label: "Resumen", icon: "dashboard" },
 };

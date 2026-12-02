@@ -1,31 +1,53 @@
 /* Modo claro / oscuro.
    - Primera visita: sigue la preferencia del sistema operativo.
    - Si la persona pulsa el botón, su elección se guarda y tiene prioridad.
-   (La clase inicial la pone theme-init.js en el <head> para evitar el parpadeo blanco al cargar.) */
+   (theme-init.js aplica el tema en el <head> para evitar el parpadeo.) */
 import { $ } from "../core/utils.js";
 
-const KEY = "tema"; // mismo valor que en theme-init.js
-const sistema = matchMedia("(prefers-color-scheme: dark)");
+const KEY = "tema";
+const system = matchMedia("(prefers-color-scheme: dark)");
 
-const guardado = () => { try { const v = localStorage.getItem(KEY); return v === "dark" || v === "light" ? v : null; } catch { return null; } };
-const guardar = (v) => { try { localStorage.setItem(KEY, v); } catch { /* modo privado: se ignora */ } };
+const saved = () => {
+  try {
+    const value = localStorage.getItem(KEY);
+    return value === "dark" || value === "light" ? value : null;
+  } catch {
+    return null;
+  }
+};
 
-function aplicar(tema) {
-  document.documentElement.dataset.theme = tema;
-  const oscuro = tema === "dark", btn = $("#theme");
-  btn.setAttribute("aria-pressed", String(oscuro));
-  btn.setAttribute("aria-label", oscuro ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
-  btn.title = btn.getAttribute("aria-label");
-  $("#theme-label").textContent = oscuro ? "Modo claro" : "Modo oscuro";
+const save = (value) => {
+  try {
+    localStorage.setItem(KEY, value);
+  } catch {
+    /* modo privado: se ignora */
+  }
+};
+
+function apply(theme) {
+  document.documentElement.dataset.theme = theme;
+
+  const button = $("#theme");
+  if (!button) return;
+
+  const dark = theme === "dark";
+  const label = dark ? "Cambiar a modo claro" : "Cambiar a modo oscuro";
+  button.setAttribute("aria-pressed", String(dark));
+  button.setAttribute("aria-label", label);
+  button.title = label;
 }
 
 export function initTheme() {
-  aplicar(guardado() || (sistema.matches ? "dark" : "light"));
+  apply(saved() || (system.matches ? "dark" : "light"));
+
   $("#theme").addEventListener("click", () => {
-    const nuevo = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    guardar(nuevo);
-    aplicar(nuevo);
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    save(next);
+    apply(next);
   });
-  // Si no hay elección guardada, acompaña los cambios del sistema
-  sistema.addEventListener("change", (e) => { if (!guardado()) aplicar(e.matches ? "dark" : "light"); });
+
+  /* Sin elección guardada, acompaña los cambios del sistema */
+  system.addEventListener("change", (event) => {
+    if (!saved()) apply(event.matches ? "dark" : "light");
+  });
 }

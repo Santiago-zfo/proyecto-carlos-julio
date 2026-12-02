@@ -1,44 +1,83 @@
-/* Eliminación de registros con borrado en cascada y diálogo de confirmación */
+/* Eliminación de registros con confirmación y borrado en cascada. */
 import { state } from "../core/state.js";
-import { $ } from "../core/utils.js";
-import { api } from "../data/api.js";
-import { S, DEP } from "../data/schema.js";
+import { $, esc } from "../core/utils.js";
+import { RESOURCES } from "../data/schema.js";
 import { by } from "../data/helpers.js";
+import { cascade, summarizeDependents } from "../domain/relations.js";
+import { deleteRecords } from "../domain/records.js";
 import { toast } from "./toast.js";
 import { refresh } from "./refresh.js";
+import { icon } from "./icons.js";
 
-function cascade(res, id, out = []) {
-  for (const [child, key] of DEP[res] || []) for (const r of state.db[child].filter((x) => String(x[key]) === String(id))) cascade(child, r.id, out);
-  out.push([res, id]);
-  return out;
-}
-
-export function ask(title, text, items) {
+export function ask({ title, text, items, extra = "" }) {
   state.pending = items;
   $("#dlg-t").textContent = title;
   $("#dlg-p").textContent = text;
+  $("#dlg-icon").innerHTML = icon("alert");
+  $("#dlg-extra").innerHTML = extra;
   $("#dlg").showModal();
 }
 
 export function askDelete(id) {
-  const { cur } = state;
-  const s = S[cur], items = cascade(cur, id), sum = {};
-  items.slice(0, -1).forEach(([r]) => (sum[r] = (sum[r] || 0) + 1));
-  const extra = Object.entries(sum).map(([r, n]) => `${S[r].label}: ${n}`).join(", ");
-  ask(`Eliminar ${s.one}`, `Se eliminará «${s.n(by(cur, id))}» de forma permanente.` + (extra ? ` También se eliminarán los registros que dependen de él (${extra}).` : ""), items);
+  const model = RESOURCES[state.cur];
+  const record = by(state.cur, id) || {};
+  const items = cascade(state.cur, id);
+  const dependents = summarizeDependents(items);
+  const relatedCount = items.length - 1;
+
+  const extra = dependents.length
+    ? `
+      <div class="cascade-box">
+        <p>También se eliminarán ${relatedCount} ${relatedCount === 1 ? "registro relacionado" : "registros relacionados"}:</p>
+        <div class="cascade-list">
+          ${dependents
+            .map((dependent) => `<span class="badge badge-danger">${esc(dependent.label)} · ${dependent.count}</span>`)
+            .join("")}
+        </div>
+      </div>
+    `
+    : "";
+
+  ask({
+    title: `Eliminar ${model.singular}`,
+    text: `Se eliminará «${model.name(record)}» de forma permanente. Esta acción no se puede deshacer.`,
+    items,
+    extra,
+  });
+}
+
+export function askCleanPrograms() {
+  const empty = (state.db.programas || []).filter((row) => !row.nombre && !row.codigo);
+  if (!empty.length) return;
+
+  ask({
+    title: "Limpiar programas vacíos",
+    text: `Se eliminarán ${empty.length} ${empty.length === 1 ? "programa" : "programas"} que solo tienen ID, sin ningún dato.`,
+    items: empty.map((program) => ["programas", program.id]),
+  });
 }
 
 export function initDelete() {
-  $("#dlg-no").onclick = () => $("#dlg").close();
-  $("#dlg-ok").onclick = async () => {
-    const items = state.pending;
-    $("#dlg").close();
+  $("#dlg-no").addEventListener("click", () => $("#dlg").close());
+
+  $("#dlg-ok").addEventListener("click", async () => {
+    const items = [...state.pending];
+    if (!items.length) return;
+
+    const button = $("#dlg-ok");
+    button.disabled = true;
+
     try {
-      for (const [r, id] of items) await api(`/${r}/${encodeURIComponent(id)}`, { method: "DELETE" });
-      toast(items.length > 1 ? `${items.length} registros eliminados.` : "Registro eliminado.");
-    } catch (x) {
-      toast("No se pudo eliminar (" + x.message + ").", "err");
+      await deleteRecords(items);
+      $("#dlg").close();
+      toast(items.length > 1 ? `${items.length} registros eliminados` : "Registro eliminado", "success");
+      await refresh();
+    } catch (exception) {
+      console.error(exception);
+      toast("No se pudo eliminar. Revisa la conexión con json-server.", "danger", "Error al eliminar");
+    } finally {
+      button.disabled = false;
+      state.pending = [];
     }
-    await refresh();
-  };
+  });
 }

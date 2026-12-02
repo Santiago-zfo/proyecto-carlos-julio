@@ -4,9 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Panel Académico</title>
+  <meta name="description" content="Panel académico para administrar programas, aprendices, instructores, cursos, matrículas y calificaciones." />
+  <meta name="theme-color" content="#f4f7f6" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#08110f" media="(prefers-color-scheme: dark)" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="./js/theme-init.js"></script>
   <link rel="stylesheet" href="./css/themes.css" />
   <link rel="stylesheet" href="./css/base.css" />
@@ -16,67 +20,108 @@
 </head>
 <body>
   <div class="app">
-    <aside class="side" id="side">
-      <div class="brand">Panel<br />Académico</div>
-      <nav id="nav" aria-label="Secciones"></nav>
+    <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
+      <button type="button" class="brand" data-go="resumen" title="Ir al resumen">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 10 12 5 2 10l10 5 10-5Z" />
+            <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" />
+            <path d="M22 10v6" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Panel</strong>
+          <small>Académico</small>
+        </span>
+      </button>
+
+      <nav class="nav" id="nav" aria-label="Secciones"></nav>
+
+      <div class="sidebar-foot" id="conn"></div>
     </aside>
 
-    <main>
-      <header class="top">
-        <button id="menu" class="btn icon" type="button" aria-label="Abrir menú">Menú</button>
-        <div class="ttl">
-          <h1 id="title"></h1>
-          <p id="sub"></p>
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-lead">
+          <div class="topbar-tools">
+            <button id="menu" class="icon-btn" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="false">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+
+            <button id="theme" class="icon-btn theme-btn" type="button" aria-pressed="false" aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro">
+              <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+              <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            </button>
+          </div>
+
+          <div class="heading">
+            <p class="eyebrow" id="eyebrow"></p>
+            <h1 id="title"></h1>
+            <p class="sub" id="sub"></p>
+          </div>
         </div>
-        <button id="theme" class="btn theme-toggle" type="button" aria-pressed="false" aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro">
-          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-          <span id="theme-label" class="theme-label">Modo oscuro</span>
-        </button>
-        <button id="add" class="btn pri" type="button">Nuevo registro</button>
+
+        <div class="top-actions">
+          <label class="search" for="q">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="q" type="search" placeholder="Buscar en esta sección…" autocomplete="off" aria-label="Buscar" />
+            <kbd>/</kbd>
+          </label>
+
+          <button id="add" class="btn btn-primary" type="button" aria-label="Nuevo registro">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Nuevo registro</span>
+          </button>
+        </div>
       </header>
 
-      <div class="bar">
-        <input id="q" type="search" placeholder="Buscar en esta sección" aria-label="Buscar" />
-        <span id="count"></span>
-      </div>
-      <div id="notice"></div>
-
-      <div class="tbl">
-        <table>
-          <thead id="th"></thead>
-          <tbody id="tb"></tbody>
-        </table>
-      </div>
+      <div id="notice" class="notice-area"></div>
+      <section id="content" class="content" aria-live="polite"></section>
     </main>
   </div>
 
-  <div id="scrim"></div>
+  <div id="scrim" class="scrim"></div>
 
-  <aside id="sheet" class="sheet" aria-hidden="true">
+  <aside id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title" inert>
     <form id="form" novalidate>
-      <div class="sh-head">
-        <h2 id="sh-title"></h2>
-        <button type="button" class="btn" id="sh-close">Cerrar</button>
-      </div>
+      <header class="sheet-head">
+        <span class="sheet-icon" id="sh-icon"></span>
+        <div class="sheet-titles">
+          <p class="eyebrow" id="sh-eyebrow"></p>
+          <h2 id="sh-title"></h2>
+        </div>
+        <button type="button" class="icon-btn" id="sh-close" aria-label="Cerrar panel">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+
       <div id="fields" class="fields"></div>
-      <div class="sh-foot">
-        <button type="button" class="btn" id="sh-cancel">Cancelar</button>
-        <button type="submit" class="btn pri">Guardar cambios</button>
-      </div>
+
+      <footer class="sheet-foot">
+        <button type="button" class="btn btn-ghost" id="sh-cancel">Cancelar</button>
+        <button type="submit" class="btn btn-primary" id="sh-save">
+          <span class="spinner" aria-hidden="true"></span>
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          <span id="sh-save-label">Guardar</span>
+        </button>
+      </footer>
     </form>
   </aside>
 
-  <dialog id="dlg">
-    <h2 id="dlg-t"></h2>
-    <p id="dlg-p"></p>
-    <div class="sh-foot">
-      <button type="button" class="btn" id="dlg-no">Cancelar</button>
-      <button type="button" class="btn dng" id="dlg-ok">Eliminar</button>
+  <dialog id="dlg" aria-labelledby="dlg-t">
+    <div class="dialog-card">
+      <div class="dialog-icon" id="dlg-icon"></div>
+      <h2 id="dlg-t"></h2>
+      <p id="dlg-p"></p>
+      <div id="dlg-extra"></div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-ghost" id="dlg-no">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="dlg-ok">Eliminar</button>
+      </div>
     </div>
   </dialog>
 
-  <div id="toasts" aria-live="polite"></div>
+  <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
   <script type="module" src="./js/main.js"></script>
 </body>
 </html>
