@@ -1,0 +1,142 @@
+{
+  "programas": [
+    {
+      "id": "1",
+      "nombre": "Análisis y Desarrollo de Software",
+      "codigo": "ADSO",
+      "nivel": "Tecnólogo",
+      "duracion": 24,
+      "estado": true
+    },
+    {
+      "id": "2",
+      "nombre": "Desarrollo de Sistemas de Información",
+      "codigo": "DSI",
+      "nivel": "Técnico",
+      "duracion": 15,
+      "estado": true
+    },
+    {
+      "nombre": "multimedia",
+      "codigo": "1234",
+      "nivel": "Técnico",
+      "duracion": 24,
+      "estado": true,
+      "id": "KCQfxb5qbeU"
+    }
+  ],
+  "aprendices": [
+    {
+      "id": "1",
+      "documento": "1001234567",
+      "nombres": "Juan David",
+      "apellidos": "Pérez López",
+      "correo": "juan.perez@example.com",
+      "telefono": "3001234567",
+      "fechaNacimiento": "2003-05-15",
+      "ciudad": "Neiva",
+      "estado": "Activo"
+    },
+    {
+      "documento": "1079178966",
+      "nombres": "santiago",
+      "apellidos": "polania giraldo",
+      "correo": "santi06132009@gmail.com",
+      "telefono": "3104798864",
+      "fechaNacimiento": "2009-06-13",
+      "ciudad": "Neiva",
+      "estado": "Activo",
+      "id": "nB6u2I92HRA"
+    },
+    {
+      "documento": "1092838176",
+      "nombres": "Andres Felipe",
+      "apellidos": "Pabon Ardila",
+      "correo": "andresitouwu@gmail.com",
+      "telefono": "3124524789",
+      "fechaNacimiento": "2003-02-07",
+      "ciudad": "Neiva",
+      "estado": "Activo",
+      "id": "4dbGk2IQGeg"
+    }
+  ],
+  "instructores": [
+    {
+      "id": "1",
+      "documento": "12345678",
+      "nombres": "Carlos",
+      "apellidos": "Ramírez",
+      "correo": "carlos.ramirez@example.com",
+      "especialidad": "Desarrollo de Software",
+      "estado": true
+    },
+    {
+      "documento": "123993201",
+      "nombres": "Jose de Jesus",
+      "apellidos": "Motta Vargas",
+      "correo": "jose123@gmail.com",
+      "especialidad": "Desarollo de Software",
+      "estado": true,
+      "id": "Kuu7yeOGMMY"
+    }
+  ],
+  "cursos": [
+    {
+      "id": "1",
+      "nombre": "Fundamentos de Java",
+      "descripcion": "Introducción a la programación orientada a objetos",
+      "horas": 60,
+      "instructorId": 1,
+      "estado": "Disponible"
+    },
+    {
+      "id": "3",
+      "nombre": "Desarrollo Web con React",
+      "descripcion": "Desarrollo de interfaces web modernas",
+      "horas": 60,
+      "instructorId": 1,
+      "estado": "Disponible"
+    },
+    {
+      "nombre": "POO",
+      "descripcion": "programacion orientada a objetos con java",
+      "horas": 48,
+      "instructorId": "Kuu7yeOGMMY",
+      "estado": "Disponible",
+      "id": "7y1ny-9a1SI"
+    }
+  ],
+  "matriculas": [
+    {
+      "id": "1",
+      "aprendizId": 1,
+      "cursoId": 1,
+      "fechaMatricula": "2026-11-01",
+      "estado": "Matriculado"
+    },
+    {
+      "aprendizId": "nB6u2I92HRA",
+      "cursoId": "7y1ny-9a1SI",
+      "fechaMatricula": "2026-12-01",
+      "estado": "Matriculado",
+      "id": "F0hMPUhQCaM"
+    }
+  ],
+  "calificaciones": [
+    {
+      "id": "1",
+      "matriculaId": 1,
+      "nota": 4.5,
+      "observacion": "Excelente desempeño",
+      "fecha": "2026-11-15"
+    },
+    {
+      "matriculaId": "F0hMPUhQCaM",
+      "nota": 5,
+      "observacion": "Excelente",
+      "fecha": "2026-12-01",
+      "id": "m5j-l8_SVIw"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

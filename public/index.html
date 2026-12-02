@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Panel Académico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="side" id="side">
+      <div class="brand">Panel<br />Académico</div>
+      <nav id="nav" aria-label="Secciones"></nav>
+    </aside>
+
+    <main>
+      <header class="top">
+        <button id="menu" class="btn icon" type="button" aria-label="Abrir menú">Menú</button>
+        <div class="ttl">
+          <h1 id="title"></h1>
+          <p id="sub"></p>
+        </div>
+        <button id="add" class="btn pri" type="button">Nuevo registro</button>
+      </header>
+
+      <div class="bar">
+        <input id="q" type="search" placeholder="Buscar en esta sección" aria-label="Buscar" />
+        <span id="count"></span>
+      </div>
+      <div id="notice"></div>
+
+      <div class="tbl">
+        <table>
+          <thead id="th"></thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <div id="scrim"></div>
+
+  <aside id="sheet" class="sheet" aria-hidden="true">
+    <form id="form" novalidate>
+      <div class="sh-head">
+        <h2 id="sh-title"></h2>
+        <button type="button" class="btn" id="sh-close">Cerrar</button>
+      </div>
+      <div id="fields" class="fields"></div>
+      <div class="sh-foot">
+        <button type="button" class="btn" id="sh-cancel">Cancelar</button>
+        <button type="submit" class="btn pri">Guardar cambios</button>
+      </div>
+    </form>
+  </aside>
+
+  <dialog id="dlg">
+    <h2 id="dlg-t"></h2>
+    <p id="dlg-p"></p>
+    <div class="sh-foot">
+      <button type="button" class="btn" id="dlg-no">Cancelar</button>
+      <button type="button" class="btn dng" id="dlg-ok">Eliminar</button>
+    </div>
+  </dialog>
+
+  <div id="toasts" aria-live="polite"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
