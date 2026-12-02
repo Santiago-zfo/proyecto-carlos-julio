@@ -21,6 +21,8 @@ La interfaz incluye un tablero de resumen, tablas con búsqueda y filtros, un fo
 proyecto-carlos-julio/
 ├── data/
 │   └── message.json            Base de datos local (la edita json-server)
+├── docs/
+│   └── img/                    Capturas de la evidencia cliente + servidor
 ├── public/                     Frontend estático
 │   ├── index.html              Estructura base de la aplicación
 │   ├── css/
@@ -59,6 +61,7 @@ proyecto-carlos-julio/
 │           ├── format.js         Insignias, avatares y celdas
 │           ├── icons.js          Iconos SVG
 │           └── refresh.js        Recargar datos + redibujar
+├── server.mjs                  Servidor de pruebas con log de peticiones (npm run start:logs)
 ├── package.json
 └── README.md
 ```
@@ -118,6 +121,8 @@ Watching data/message.json...
 
 Déjala abierta mientras uses la aplicación.
 
+> **¿Quieres ver cada petición del cliente en la consola?** `npm start` solo muestra el arranque. Usa `npm run start:logs`: levanta el mismo servidor y la misma API, pero imprime una línea por cada petición HTTP (ver [Evidencia](#evidencia-cliente-y-servidor-en-ejecución-simultánea)).
+
 ### 3. Ejecutar el cliente
 
 Abre **http://localhost:3000** en el navegador. El servidor ya entrega el cliente, así que no hay que levantar nada más. Verás el tablero de resumen y el menú lateral con los seis módulos.
@@ -142,6 +147,59 @@ O desde la terminal:
 ```bash
 curl http://localhost:3000/programas
 ```
+
+## Evidencia: cliente y servidor en ejecución simultánea
+
+Las capturas muestran las dos capas funcionando a la vez: a la **izquierda**, el cliente en el navegador (`http://localhost:3000`); a la **derecha**, la consola del servidor con el registro de actividad. Cada línea del log tiene el formato:
+
+```
+[hora] MÉTODO  /ruta  estado  duración
+```
+
+Para reproducirlo en tu equipo, abre la terminal en la carpeta del proyecto y ejecuta:
+
+```bash
+npm run start:logs
+```
+
+Después abre http://localhost:3000 y usa la aplicación con la consola a la vista.
+
+> **¿Por qué no `npm start`?** La línea de comandos de json-server tiene desactivado el registro de peticiones, así que `npm start` solo imprime el arranque. `npm run start:logs` ejecuta `server.mjs`, que levanta la misma API y los mismos archivos estáticos (`data/message.json` y `public/`) pero registra cada petición. El cliente no cambia.
+
+**Cómo leer el log**
+
+| Verbo | Qué hace el cliente | Estado esperado |
+| --- | --- | --- |
+| `GET` | Descarga la aplicación y consulta registros | `200` |
+| `POST` | Crea un registro nuevo | `201` |
+| `PATCH` | Modifica campos de un registro existente | `200` |
+| `DELETE` | Elimina un registro | `200` |
+
+### 1. Carga inicial (`GET`)
+
+![Cliente en el navegador y log del servidor durante la carga inicial](docs/img/01-carga-inicial.png)
+
+Al abrir la página, el navegador descarga `index.html`, los estilos (`/css/*`) y los módulos de JavaScript (`/js/*`). Después el cliente consulta las **seis colecciones** (`/programas`, `/aprendices`, `/instructores`, `/cursos`, `/matriculas` y `/calificaciones`) y con ellas dibuja el tablero. El indicador **Conectado** de la barra lateral confirma que la API respondió.
+
+### 2. Crear un registro (`POST`)
+
+![Creación de un programa en el cliente y su POST en el log del servidor](docs/img/02-crear-registro.png)
+
+Al guardar el formulario *Nuevo programa*, el servidor registra `POST /programas` con estado `201` (creado). Enseguida el cliente vuelve a pedir las seis colecciones para refrescar la vista: la fila nueva aparece en la tabla y se muestra el aviso «Registro creado».
+
+### 3. Editar un registro (`PATCH`)
+
+![Edición de un programa en el cliente y su PATCH en el log del servidor](docs/img/03-editar-registro.png)
+
+Al guardar los cambios, el servidor registra `PATCH /programas/<id>` con estado `200`, seguido de la recarga de las seis colecciones. La tabla muestra el nombre actualizado y el aviso «Cambios guardados».
+
+### 4. Eliminar un registro (`DELETE`)
+
+![Eliminación de un programa en el cliente y su DELETE en el log del servidor](docs/img/04-eliminar-registro.png)
+
+Tras confirmar el diálogo de borrado, el servidor registra `DELETE /programas/<id>` con estado `200`, y de nuevo el cliente recarga las colecciones. La tabla vuelve a tener 3 programas y aparece el aviso «Registro eliminado».
+
+> Las horas de cada línea del log coinciden con el momento de cada acción en el navegador: una acción en el cliente produce de inmediato su petición en el servidor, y cada escritura (`POST`, `PATCH`, `DELETE`) va seguida de seis `GET` para sincronizar la vista.
 
 ## Endpoints de la API
 
@@ -223,6 +281,7 @@ npx json-server data/prueba.json --port 3000 --static public
 | La página queda en blanco o sin estilos | Abriste `index.html` con doble clic | Entra por http://localhost:3000 |
 | Aviso de conexión con botón **Reintentar** en la app | json-server no está corriendo | Ejecuta `npm start` y pulsa **Reintentar** |
 | Los datos aparecen vacíos o la API falla | `data/message.json` quedó editado con errores | Restaura con `git checkout -- data/message.json` |
+| La consola no muestra las peticiones del navegador | `npm start` no imprime peticiones | Usa `npm run start:logs` |
 | Las fuentes se ven distintas | Sin internet no cargan las de Google Fonts | La app funciona igual con las tipografías del sistema |
 
 ## Atajos de teclado
