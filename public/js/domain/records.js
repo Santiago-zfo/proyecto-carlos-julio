@@ -16,7 +16,12 @@ export function serialize(resource, raw) {
     } else if (field.fk) {
       data[field.key] = value === "" || value === null || value === undefined ? "" : fk(String(value));
     } else {
-      data[field.key] = String(value ?? "").trim();
+      let text = String(value ?? "").trim();
+      /* En campos de una línea se colapsan los espacios repetidos */
+      if (field.type !== "textarea") text = text.replace(/\s+/g, " ");
+      if (field.transform === "upper") text = text.toUpperCase();
+      if (field.transform === "lower") text = text.toLowerCase();
+      data[field.key] = text;
     }
   }
   return data;

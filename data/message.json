@@ -27,28 +27,6 @@
   ],
   "aprendices": [
     {
-      "id": "1",
-      "documento": "1001234567",
-      "nombres": "Juan David",
-      "apellidos": "Pérez López",
-      "correo": "juan.perez@example.com",
-      "telefono": "3001234567",
-      "fechaNacimiento": "2003-05-15",
-      "ciudad": "Neiva",
-      "estado": "Activo"
-    },
-    {
-      "documento": "1079178966",
-      "nombres": "santiago",
-      "apellidos": "polania giraldo",
-      "correo": "santi06132009@gmail.com",
-      "telefono": "3104798864",
-      "fechaNacimiento": "2009-06-13",
-      "ciudad": "Neiva",
-      "estado": "Activo",
-      "id": "nB6u2I92HRA"
-    },
-    {
       "documento": "1092838176",
       "nombres": "Andres Felipe",
       "apellidos": "Pabon Ardila",
@@ -58,6 +36,17 @@
       "ciudad": "Neiva",
       "estado": "Activo",
       "id": "4dbGk2IQGeg"
+    },
+    {
+      "nombres": "Santiago",
+      "apellidos": "Polania Giraldo",
+      "documento": "1079178966",
+      "telefono": "3104798864",
+      "correo": "santi06132009@gmail.com",
+      "fechaNacimiento": "2003-01-01",
+      "ciudad": "Neiva",
+      "estado": "Activo",
+      "id": "XR2LYF3B9OI"
     }
   ],
   "instructores": [
@@ -115,28 +104,13 @@
       "estado": "Matriculado"
     },
     {
-      "aprendizId": "nB6u2I92HRA",
+      "aprendizId": "XR2LYF3B9OI",
       "cursoId": "7y1ny-9a1SI",
-      "fechaMatricula": "2026-12-01",
+      "fechaMatricula": "2026-12-02",
       "estado": "Matriculado",
-      "id": "F0hMPUhQCaM"
+      "id": "qjj2Z62hE7I"
     }
   ],
-  "calificaciones": [
-    {
-      "id": "1",
-      "matriculaId": 1,
-      "nota": 4.5,
-      "observacion": "Excelente desempeño",
-      "fecha": "2026-11-15"
-    },
-    {
-      "matriculaId": "F0hMPUhQCaM",
-      "nota": 5,
-      "observacion": "Excelente",
-      "fecha": "2026-12-01",
-      "id": "m5j-l8_SVIw"
-    }
-  ],
-  "$schema": "../node_modules/json-server/schema.json"
+  "calificaciones": [],
+  "$schema": "./node_modules/json-server/schema.json"
 }

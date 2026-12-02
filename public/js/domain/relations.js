@@ -1,6 +1,7 @@
 /* Reglas de negocio: dependencias entre recursos y borrado en cascada. */
 import { state } from "../core/state.js";
 import { RESOURCES } from "../data/schema.js";
+import { by } from "../data/helpers.js";
 
 /* Qué registros dependen de otro. Se eliminan en cascada tras confirmar. */
 export const DEPENDENCIES = {
@@ -30,4 +31,22 @@ export function summarizeDependents(items) {
     label: RESOURCES[resource]?.label || resource,
     count,
   }));
+}
+
+/* Registros que NO se pueden eliminar mientras tengan actividad vigente.
+   Devuelve un texto explicando el motivo, o null si se puede eliminar. */
+export function deleteBlocker(resource, id) {
+  if (resource === "aprendices") {
+    const active = (state.db.matriculas || []).filter(
+      (row) => String(row.aprendizId) === String(id) && row.estado === "Matriculado"
+    );
+    if (active.length) {
+      const courses = active.map((row) => by("cursos", row.cursoId)?.nombre || `Curso #${row.cursoId}`);
+      const list = [...new Set(courses)].join(", ");
+      return active.length === 1
+        ? `Este aprendiz está matriculado en «${list}». Retira primero su matrícula (cámbiala a «Retirado») para poder eliminarlo.`
+        : `Este aprendiz tiene ${active.length} matrículas activas (${list}). Retira primero sus matrículas (cámbialas a «Retirado») para poder eliminarlo.`;
+    }
+  }
+  return null;
 }

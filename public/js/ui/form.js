@@ -3,6 +3,7 @@ import { state } from "../core/state.js";
 import { $, $$, esc, capitalize } from "../core/utils.js";
 import { RESOURCES } from "../data/schema.js";
 import { by } from "../data/helpers.js";
+import { load } from "../data/store.js";
 import { serialize, saveRecord } from "../domain/records.js";
 import { validateRecord } from "../domain/validations.js";
 import { toast } from "./toast.js";
@@ -25,8 +26,11 @@ function fieldHTML(field, record) {
   const span = field.span === 2 ? " span-2" : "";
   const required = field.required ? ' <span class="req" aria-hidden="true">*</span>' : "";
   const label = `<label for="${id}">${esc(field.label)}${required}</label>`;
-  const hint = field.hint ? `<span class="field-hint">${esc(field.hint)}</span>` : "";
-  const error = '<span class="field-error" role="alert"></span>';
+  const hint = field.hint ? `<span class="field-hint" id="${id}_hint">${esc(field.hint)}</span>` : "";
+  const error = `<span class="field-error" id="${id}_err" role="alert"></span>`;
+  const describedBy = `${field.hint ? `${id}_hint ` : ""}${id}_err`;
+  const aria = `aria-describedby="${describedBy}"${field.required ? ' aria-required="true"' : ""}`;
+  const limits = field.maxLength ? ` maxlength="${field.maxLength}"` : "";
   let control = "";
 
   if (field.type === "switch") {
@@ -50,7 +54,7 @@ function fieldHTML(field, record) {
     const hasCurrent = options.some(([optionValue]) => optionValue === current);
 
     control = `
-      <select class="input" id="${id}" name="${field.key}">
+      <select class="input" id="${id}" name="${field.key}" ${aria}>
         <option value=""${hasCurrent ? "" : " selected"}>Selecciona una opción…</option>
         ${options
           .map(
@@ -61,7 +65,7 @@ function fieldHTML(field, record) {
       </select>
     `;
   } else if (field.type === "textarea") {
-    control = `<textarea class="input" id="${id}" name="${field.key}" rows="3" placeholder="${esc(field.placeholder || "")}">${esc(value)}</textarea>`;
+    control = `<textarea class="input" id="${id}" name="${field.key}" rows="3"${limits} ${aria} placeholder="${esc(field.placeholder || "")}">${esc(value)}</textarea>`;
   } else {
     const attrs = [
       `type="${field.type || "text"}"`,
@@ -72,6 +76,10 @@ function fieldHTML(field, record) {
       field.min != null ? `min="${field.min}"` : "",
       field.max != null ? `max="${field.max}"` : "",
       field.step != null ? `step="${field.step}"` : "",
+      field.maxLength ? `maxlength="${field.maxLength}"` : "",
+      field.inputmode ? `inputmode="${field.inputmode}"` : "",
+      field.autocomplete ? `autocomplete="${field.autocomplete}"` : "",
+      aria,
     ]
       .filter(Boolean)
       .join(" ");
@@ -128,21 +136,37 @@ export function closeSheet({ restoreFocus = true } = {}) {
   lastFocused = null;
 }
 
-function clearErrors() {
-  $$(".field.has-error", $("#fields")).forEach((field) => {
-    field.classList.remove("has-error");
-    const message = field.querySelector(".field-error");
-    if (message) message.textContent = "";
-  });
+function setFieldError(wrapper, message) {
+  const control = wrapper.querySelector("input, select, textarea");
+  const output = wrapper.querySelector(".field-error");
+  wrapper.classList.toggle("has-error", Boolean(message));
+  if (output) output.textContent = message || "";
+  if (control) {
+    if (message) control.setAttribute("aria-invalid", "true");
+    else control.removeAttribute("aria-invalid");
+  }
 }
 
-function showError(error) {
-  const field = $(`[data-field="${error.key}"]`, $("#fields"));
-  if (!field) return;
-  field.classList.add("has-error");
-  const message = field.querySelector(".field-error");
-  if (message) message.textContent = error.message;
-  field.querySelector("input, select, textarea")?.focus();
+function clearErrors() {
+  $$(".field", $("#fields")).forEach((field) => setFieldError(field, ""));
+}
+
+/* Muestra todos los errores a la vez y enfoca el primero. */
+function showErrors(errors) {
+  let first = null;
+  for (const error of errors) {
+    const wrapper = $(`[data-field="${error.key}"]`, $("#fields"));
+    if (!wrapper) continue;
+    setFieldError(wrapper, error.message);
+    first ??= wrapper;
+  }
+  first?.querySelector("input, select, textarea")?.focus();
+  const count = errors.length;
+  toast(
+    count === 1 ? "Corrige el campo marcado para continuar." : `Corrige los ${count} campos marcados para continuar.`,
+    "danger",
+    "Formulario incompleto"
+  );
 }
 
 function readForm(form, model) {
@@ -159,6 +183,8 @@ export function initForm() {
   $("#form").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (saving) return;
+    /* currentTarget se vuelve null después de un await, así que se guarda ahora */
+    const form = event.currentTarget;
 
     const resource = state.formRes;
     if (!resource) return;
@@ -166,18 +192,32 @@ export function initForm() {
     const model = RESOURCES[resource];
     clearErrors();
 
-    const data = serialize(resource, readForm(event.currentTarget, model));
-    const error = validateRecord(resource, data);
-    if (error) {
-      showError(error);
-      return;
-    }
-
     const wasEditing = state.editing !== null && state.editing !== undefined;
     saving = true;
     document.body.classList.add("is-saving");
 
     try {
+      /* Datos frescos del servidor: evita duplicados o referencias a registros
+         que otra persona creó o eliminó mientras el formulario estaba abierto. */
+      await load();
+      if (!state.online) {
+        toast("No hay conexión con json-server. Inicia el servidor e inténtalo de nuevo.", "danger", "Sin conexión");
+        return;
+      }
+      if (wasEditing && !by(resource, state.editing)) {
+        closeSheet({ restoreFocus: false });
+        toast("Ese registro ya no existe. Se actualizó la lista.", "danger", "Registro no encontrado");
+        await refresh();
+        return;
+      }
+
+      const data = serialize(resource, readForm(form, model));
+      const errors = validateRecord(resource, data);
+      if (errors.length) {
+        showErrors(errors);
+        return;
+      }
+
       await saveRecord(resource, state.editing, data);
       closeSheet({ restoreFocus: false });
       toast(
@@ -200,6 +240,19 @@ export function initForm() {
 
   $("#fields").addEventListener("input", (event) => {
     const field = event.target.closest("[data-field]");
-    if (field) field.classList.remove("has-error");
+    if (field) setFieldError(field, "");
+  });
+
+  /* Validación en línea: al salir de un campo se revisa solo ese campo. */
+  $("#fields").addEventListener("focusout", (event) => {
+    const wrapper = event.target.closest?.("[data-field]");
+    const resource = state.formRes;
+    if (!wrapper || !resource || !$("#form").contains(event.target)) return;
+    if (event.relatedTarget && event.relatedTarget.closest?.("#sh-cancel, #sh-close")) return;
+
+    const model = RESOURCES[resource];
+    const data = serialize(resource, readForm($("#form"), model));
+    const error = validateRecord(resource, data).find((item) => item.key === wrapper.dataset.field);
+    setFieldError(wrapper, error ? error.message : "");
   });
 }

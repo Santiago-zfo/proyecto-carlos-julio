@@ -12,7 +12,13 @@ export const esc = (value) =>
     "'": "&#39;",
   }[char]));
 
-export const today = () => new Date().toISOString().slice(0, 10);
+/* Fecha de hoy en la zona horaria local (YYYY-MM-DD).
+   toISOString() usa UTC y en Colombia adelantaría el día después de las 7 p. m. */
+export const today = () => {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+};
 
 /* Mantiene el formato de message.json: "1" -> número, "abc" -> texto */
 export const fk = (value) => (/^\d+$/.test(value) ? Number(value) : value);
