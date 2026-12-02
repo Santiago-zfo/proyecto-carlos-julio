@@ -1,0 +1,25 @@
+/* Capa 5 · Adaptación a pantallas pequeñas (va al final para poder sobrescribir las capas anteriores) */
+@media (max-width:900px){
+  .app{display:block}
+  .side{position:fixed;left:0;top:0;bottom:0;width:280px;z-index:60;transform:translateX(-100%);transition:transform .25s}
+  body.nav-open .side{transform:none}
+  #menu{display:inline-block}
+  main{padding-top:18px}
+  .top{flex-wrap:wrap;align-items:center}
+  .ttl{order:3;flex-basis:100%}
+  #menu{order:1}
+  #theme{order:2;margin-left:auto}
+  #add{order:2}
+  .tbl{background:none;border:0;overflow:visible}
+  thead{display:none}
+  table,tbody,tr,td{display:block}
+  tr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin-bottom:12px}
+  td{display:flex;justify-content:space-between;gap:16px;text-align:right;border:0;padding:6px 0;max-width:none!important}
+  td::before{content:attr(data-l);color:var(--mut);font-weight:500;text-align:left;flex-shrink:0}
+  td.act{display:flex;justify-content:flex-end;padding-top:12px;margin-top:6px;border-top:1px solid var(--line)}
+  td.act::before,td.empty::before{content:none}
+  .sheet{width:100%}
+}
+@media (max-width:600px){
+  .theme-label{display:none}
+}

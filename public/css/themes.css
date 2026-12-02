@@ -1,0 +1,35 @@
+/* Capa 1 · Tokens de diseño y temas (claro / oscuro).
+   Todo color de la interfaz sale de aquí: para cambiar la paleta basta tocar este archivo. */
+:root{
+  color-scheme:light;
+  --head:"Bricolage Grotesque",system-ui,sans-serif; --body:"Instrument Sans",system-ui,sans-serif;
+
+  --bg:#edf1f0; --card:#fff; --line:#d8e1df;
+  --txt:#14231f; --mut:#5a6e69; --heading:#0f2f2b;
+  --gold:#f2b632;
+  --pri:#0f5c52; --pri-h:#0a463e; --on-pri:#fff; --focus-line:#0f5c52; --focus-ring:rgba(15,92,82,.18);
+  --ok:#17693f; --okb:#e0f2e8; --off:#7a4b0c; --offb:#fbefd5; --err:#a62a1f; --errb:#fbe4e0; --dng:#a62a1f;
+
+  --side-bg:#0f2f2b; --side-hover:#1b4640; --side-txt:#d6e8e4;
+  --th-bg:#f7faf9; --row-hover:#f6faf9;
+  --btn-hover-bg:#f6f9f8; --btn-hover-line:#aebfbc;
+  --input-bg:#fff; --input-line:#b9c8c5;
+  --note-line:#e8cf9c; --note-bad-line:#e9b3ab; --code-bg:rgba(0,0,0,.08);
+  --scrim:rgba(15,47,43,.5); --toast-bg:#0f2f2b; --shadow-sheet:rgba(0,0,0,.18);
+}
+
+:root[data-theme="dark"]{
+  color-scheme:dark;
+
+  --bg:#0b1412; --card:#13211e; --line:#26403b;
+  --txt:#e4efec; --mut:#93aaa4; --heading:#eaf5f2;
+  --pri:#1b7f70; --pri-h:#15665a; --focus-line:#4ec8b4; --focus-ring:rgba(78,200,180,.28);
+  --ok:#74d6a0; --okb:#173a2b; --off:#f1c978; --offb:#3b2e14; --err:#ff9d90; --errb:#432220; --dng:#c0392b;
+
+  --side-bg:#08100e; --side-hover:#15302b; --side-txt:#c4d9d4;
+  --th-bg:#192a27; --row-hover:#172a26;
+  --btn-hover-bg:#1c312d; --btn-hover-line:#3a5c55;
+  --input-bg:#0e1917; --input-line:#3a5750;
+  --note-line:#6b5522; --note-bad-line:#7a3a33; --code-bg:rgba(255,255,255,.12);
+  --scrim:rgba(0,0,0,.65); --toast-bg:#26433d; --shadow-sheet:rgba(0,0,0,.5);
+}

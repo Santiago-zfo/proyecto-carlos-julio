@@ -1,0 +1,21 @@
+/* Capa 3 · Layout: estructura general de la página (sidebar, cabecera, barra de búsqueda) */
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+
+.side{background:var(--side-bg);color:var(--side-txt);padding:28px 18px;display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{font:700 1.7rem/1.05 var(--head);color:#fff;padding:0 10px;letter-spacing:-.01em}
+#nav{display:flex;flex-direction:column;gap:2px;flex:1}
+#nav button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-left:4px solid transparent;color:inherit;padding:10px 12px;border-radius:0 8px 8px 0;cursor:pointer}
+#nav button:hover{background:var(--side-hover)}
+#nav button.on{background:var(--side-hover);border-left-color:var(--gold);color:#fff;font-weight:600}
+#nav .n{font-size:.8rem;background:rgba(255,255,255,.12);padding:1px 9px;border-radius:99px}
+
+main{padding:32px clamp(16px,3.5vw,44px) 60px;min-width:0}
+.top{display:flex;align-items:flex-end;gap:12px;margin-bottom:22px}
+.ttl{flex:1;min-width:0}
+#sub{color:var(--mut);margin-top:6px}
+#menu{display:none}
+
+.bar{display:flex;align-items:center;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+#q{flex:1;min-width:200px;max-width:420px;padding:10px 14px;border:1px solid var(--line);border-radius:9px;background:var(--card)}
+#count{color:var(--mut);font-size:.9rem}
+#notice:not(:empty){margin-bottom:14px}

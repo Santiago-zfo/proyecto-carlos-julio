@@ -1,0 +1,8 @@
+/* Capa 2 · Base: reset, tipografía y accesibilidad */
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--body);background:var(--bg);color:var(--txt);line-height:1.5;font-size:15px;transition:background .2s,color .2s}
+button,input,select{font:inherit;color:inherit}
+h1{font:700 clamp(1.9rem,4vw,2.8rem)/1.05 var(--head);letter-spacing:-.02em;color:var(--heading)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

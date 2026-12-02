@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "json-server message.json --port 3000 --static public",
+    "start": "json-server data/message.json --port 3000 --static public",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
