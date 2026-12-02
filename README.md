@@ -67,19 +67,163 @@ Las dependencias van de arriba hacia abajo: `ui` → `domain` → `data` → `co
 
 ## Requisitos
 
-- [Node.js](https://nodejs.org/) 18 o superior.
+| Herramienta | Versión | Comprobar con |
+| --- | --- | --- |
+| [Node.js](https://nodejs.org/) | 18 o superior | `node -v` |
+| npm (incluido con Node.js) | 9 o superior | `npm -v` |
+| Navegador moderno | Chrome, Edge, Firefox o Safari actual | — |
 
-## Instalación y ejecución
+No necesitas instalar json-server por separado: se instala como dependencia del proyecto.
+
+## Inicio rápido
 
 ```bash
+git clone <url-del-repositorio>   # o descomprime el .zip
 cd proyecto-carlos-julio
+npm install                       # solo la primera vez
+npm start                         # levanta servidor + cliente
+```
+
+Luego abre **http://localhost:3000** en el navegador. Para detener el servidor, pulsa `Ctrl + C` en la terminal.
+
+## Paso a paso
+
+### 1. Instalar las dependencias (una sola vez)
+
+Desde la carpeta del proyecto:
+
+```bash
 npm install
+```
+
+Esto crea la carpeta `node_modules/` con **json-server** (`1.0.0-beta.15`). Repite el comando solo si cambia `package.json`.
+
+### 2. Levantar el servidor de pruebas (API)
+
+```bash
 npm start
 ```
 
-Abre **http://localhost:3000** en el navegador.
+Este script ejecuta `json-server data/message.json --port 3000 --static public`, que hace dos cosas a la vez:
 
-> No abras `index.html` con doble clic: los módulos de JavaScript necesitan servirse por HTTP.
+- Expone la **API REST** a partir de `data/message.json`.
+- Sirve el **cliente** (la carpeta `public/`) como archivos estáticos.
+
+Si todo va bien, la terminal muestra algo como:
+
+```
+JSON Server started on PORT :3000
+Watching data/message.json...
+```
+
+Déjala abierta mientras uses la aplicación.
+
+### 3. Ejecutar el cliente
+
+Abre **http://localhost:3000** en el navegador. El servidor ya entrega el cliente, así que no hay que levantar nada más. Verás el tablero de resumen y el menú lateral con los seis módulos.
+
+> **No abras `public/index.html` con doble clic** (`file://`): el código usa módulos de JavaScript (`type="module"`), que solo funcionan servidos por HTTP.
+
+### 4. Comprobar que la API responde
+
+Con el servidor activo, estas URL deben devolver datos en JSON:
+
+| Recurso | URL |
+| --- | --- |
+| Programas | http://localhost:3000/programas |
+| Aprendices | http://localhost:3000/aprendices |
+| Instructores | http://localhost:3000/instructores |
+| Cursos | http://localhost:3000/cursos |
+| Matrículas | http://localhost:3000/matriculas |
+| Calificaciones | http://localhost:3000/calificaciones |
+
+O desde la terminal:
+
+```bash
+curl http://localhost:3000/programas
+```
+
+## Endpoints de la API
+
+json-server genera el CRUD de cada colección automáticamente:
+
+| Método | Ruta | Acción |
+| --- | --- | --- |
+| `GET` | `/cursos` | Listar todos los registros |
+| `GET` | `/cursos/1` | Obtener un registro por `id` |
+| `POST` | `/cursos` | Crear un registro (el `id` se genera solo) |
+| `PUT` | `/cursos/1` | Reemplazar un registro completo |
+| `PATCH` | `/cursos/1` | Modificar campos de un registro |
+| `DELETE` | `/cursos/1` | Eliminar un registro |
+
+Ejemplo de creación con `curl`:
+
+```bash
+curl -X POST http://localhost:3000/programas \
+  -H "Content-Type: application/json" \
+  -d '{"nombre":"Programa de prueba","codigo":"PRU","nivel":"Técnico","duracion":12,"estado":true}'
+```
+
+## Opciones de ejecución
+
+### Cambiar el puerto
+
+Si el puerto 3000 está ocupado, puedes lanzar json-server con otro:
+
+```bash
+npx json-server data/message.json --port 3001 --static public
+```
+
+> **Ojo:** `public/js/config.js` solo reconoce el puerto `3000` como "mismo origen". En cualquier otro puerto, el cliente buscará la API en `http://localhost:3000`. Si cambias el puerto de la API, edita `API_BASE` en ese archivo.
+
+### Cliente y servidor por separado
+
+Útil para probar el cliente con otro servidor estático (por ejemplo, Live Server de VS Code). json-server tiene CORS habilitado, así que funciona sin configuración extra.
+
+**Terminal 1: API (puerto 3000)**
+
+```bash
+npm start
+```
+
+**Terminal 2: cliente (puerto 5500)**
+
+```bash
+python3 -m http.server 5500 --directory public
+# o, con Node:
+npx serve public -l 5500
+```
+
+Abre http://localhost:5500. El cliente se conectará a la API en `http://localhost:3000`.
+
+## Datos de prueba
+
+- Los datos viven en `data/message.json`, con registros de ejemplo en las seis colecciones.
+- **Todo cambio hecho desde la interfaz (o con `POST`/`PUT`/`PATCH`/`DELETE`) se escribe directamente en ese archivo.**
+- Para volver a los datos originales:
+
+```bash
+git checkout -- data/message.json
+```
+
+- Si prefieres no modificar el archivo original, trabaja con una copia:
+
+```bash
+cp data/message.json data/prueba.json
+npx json-server data/prueba.json --port 3000 --static public
+```
+
+## Solución de problemas
+
+| Problema | Causa probable | Solución |
+| --- | --- | --- |
+| `node: command not found` o `npm: command not found` | Node.js no está instalado | Instálalo desde [nodejs.org](https://nodejs.org/) y reabre la terminal |
+| `json-server: not found` o `Cannot find module` | Faltan las dependencias | Ejecuta `npm install` |
+| `EADDRINUSE: address already in use :::3000` | Otro proceso usa el puerto 3000 | Cierra ese proceso o usa otro puerto (ver *Cambiar el puerto*) |
+| La página queda en blanco o sin estilos | Abriste `index.html` con doble clic | Entra por http://localhost:3000 |
+| Aviso de conexión con botón **Reintentar** en la app | json-server no está corriendo | Ejecuta `npm start` y pulsa **Reintentar** |
+| Los datos aparecen vacíos o la API falla | `data/message.json` quedó editado con errores | Restaura con `git checkout -- data/message.json` |
+| Las fuentes se ven distintas | Sin internet no cargan las de Google Fonts | La app funciona igual con las tipografías del sistema |
 
 ## Atajos de teclado
 
