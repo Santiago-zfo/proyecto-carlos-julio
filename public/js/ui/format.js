@@ -62,7 +62,8 @@ export function cellHTML(column, row) {
 
     case "number": {
       if (raw === "" || raw === null || raw === undefined) return dash();
-      return `${esc(raw)}${column.suffix ? `<span class="cell-muted">${esc(column.suffix)}</span>` : ""}`;
+      const suffix = column.suffix ? ` <span class="cell-muted">${esc(column.suffix)}</span>` : "";
+      return `<span class="cell-number">${esc(raw)}${suffix}</span>`;
     }
 
     case "date":

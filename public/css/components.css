@@ -389,6 +389,10 @@
   color: var(--muted);
 }
 
+.cell-number {
+  white-space: nowrap;
+}
+
 .cell-clip {
   display: block;
   max-width: 240px;
@@ -1383,6 +1387,7 @@ body.sheet-open .sheet {
 .field {
   display: grid;
   gap: 6px;
+  align-content: start;
   min-width: 0;
 }
 
@@ -1579,7 +1584,11 @@ body.is-saving #sh-save .ico {
 
 dialog {
   max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   padding: 0;
+  margin: auto;
+  overflow-y: auto;
   background: transparent;
   border: 0;
 }

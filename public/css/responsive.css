@@ -54,10 +54,16 @@
     flex-basis: 100%;
     align-items: center;
     gap: 12px;
+    min-width: 0;
   }
 
   .topbar-tools {
+    flex-shrink: 0;
     padding-top: 0;
+  }
+
+  .heading {
+    min-width: 0;
   }
 
   .heading h1 {
@@ -66,12 +72,15 @@
 
   .sub {
     white-space: normal;
+    word-break: break-word;
   }
 
   .top-actions {
     flex-basis: 100%;
     justify-content: flex-start;
     padding-top: 0;
+    min-width: 0;
+    flex-wrap: wrap;
   }
 
   .search {
@@ -85,9 +94,25 @@
   }
 
   .hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 22px;
     padding: 26px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .hero-copy,
+  .hero-panel,
+  .hero-actions,
+  .hero-sub,
+  .hero h2,
+  .hero-eyebrow {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .hero h2 {
+    overflow-wrap: anywhere;
   }
 
   .hero-panel {
@@ -175,14 +200,22 @@
   }
 
   .data-table td.col-actions {
+    width: 100%;
     justify-content: flex-end;
     padding-top: 12px;
     margin-top: 6px;
+    white-space: normal;
     border-top: 1px solid var(--line);
   }
 
   .data-table td.col-actions::before {
     display: none;
+  }
+
+  .row-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
   }
 
   .cell-person {
@@ -244,6 +277,31 @@
     height: 38px;
   }
 
+  .hero-actions {
+    gap: 8px;
+  }
+
+  .hero-actions .btn {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 0 12px;
+    white-space: normal;
+  }
+
+  .hero-score {
+    font-size: 2rem;
+  }
+
+  .quick-head {
+    flex-wrap: wrap;
+  }
+
+  .stat-card,
+  .quick-card,
+  .activity-item {
+    min-width: 0;
+  }
+
   #add {
     width: 42px;
     padding: 0;
@@ -293,16 +351,27 @@
     font-size: 1.55rem;
   }
 
-  .hero-actions .btn {
-    flex: 1;
-  }
-
   .performance-body {
     justify-content: center;
   }
 
   .legend {
     min-width: 100%;
+  }
+
+  .activity-item {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .activity-main {
+    min-width: 0;
+  }
+
+  .activity-meta {
+    max-width: 130px;
   }
 
   .sheet-head {
@@ -326,6 +395,14 @@
 
   .dialog-card {
     padding: 22px;
+  }
+
+  .dialog-foot {
+    flex-wrap: wrap;
+  }
+
+  .dialog-foot .btn {
+    flex: 1 1 130px;
   }
 
   .banner {

@@ -44,7 +44,7 @@ export const RESOURCES = {
       { key: "nombre", label: "Programa", type: "primary" },
       { key: "codigo", label: "Código", type: "code" },
       { key: "nivel", label: "Nivel", type: "text" },
-      { key: "duracion", label: "Duración", type: "number", suffix: " meses" },
+      { key: "duracion", label: "Duración", type: "number", suffix: "meses" },
       { key: "estado", label: "Estado", type: "bool" },
     ],
     fields: [
@@ -131,7 +131,7 @@ export const RESOURCES = {
       { key: "nombre", label: "Curso", type: "primary" },
       { key: "descripcion", label: "Descripción", type: "text", clip: true },
       { key: "instructorId", label: "Instructor", type: "person", value: (row) => full(by("instructores", row.instructorId)) || "Sin asignar", secondary: (row) => by("instructores", row.instructorId)?.especialidad || "" },
-      { key: "horas", label: "Horas", type: "number", suffix: " h" },
+      { key: "horas", label: "Horas", type: "number", suffix: "horas" },
       { key: "estado", label: "Estado", type: "status" },
     ],
     fields: [

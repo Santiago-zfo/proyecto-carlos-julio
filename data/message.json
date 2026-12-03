@@ -111,6 +111,14 @@
       "id": "qjj2Z62hE7I"
     }
   ],
-  "calificaciones": [],
-  "$schema": "./node_modules/json-server/schema.json"
+  "calificaciones": [
+    {
+      "matriculaId": "qjj2Z62hE7I",
+      "nota": 5,
+      "fecha": "2026-12-03",
+      "observacion": "excelente",
+      "id": "88LT8nJSt3I"
+    }
+  ],
+  "$schema": "../node_modules/json-server/schema.json"
 }
